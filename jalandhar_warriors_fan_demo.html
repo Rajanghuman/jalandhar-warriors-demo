@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jalandhar Warriors — App Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+  :root {
+    --bg-0:#F7F2E7; --bg-page:#EFE7D8; --card:#FFFFFF; --card-soft:#FBF8F1;
+    --line:rgba(43,33,26,0.09); --line-strong:rgba(43,33,26,0.14);
+    --gold:#A6791F; --gold-deep:#8A6318; --gold-tint:rgba(166,121,31,0.1);
+    --maroon:#7A2333; --maroon-soft:rgba(122,35,51,0.08);
+    --text-1:#2B211A; --text-2:#7A6F60; --text-3:#A69D8C;
+    --green:#4E8A5C; --red:#B14A4A;
+    --shadow-sm:0 2px 8px rgba(43,33,26,0.06); --shadow-md:0 8px 24px rgba(43,33,26,0.08); --shadow-lg:0 20px 50px -12px rgba(43,33,26,0.18);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { background:var(--bg-page); background-image:radial-gradient(ellipse 700px 450px at 15% -5%, rgba(166,121,31,0.06), transparent), radial-gradient(ellipse 600px 400px at 100% 30%, rgba(122,35,51,0.04), transparent); min-height:100vh; display:flex; align-items:flex-start; justify-content:center; padding:48px 20px; font-family:'Plus Jakarta Sans', sans-serif; }
+  .page-wrap { display:flex; flex-direction:column; align-items:center; gap:24px; }
+  .demo-label { color:var(--text-3); font-size:11px; font-weight:700; letter-spacing:3px; text-transform:uppercase; text-align:center; }
+  .view-toggle { display:flex; gap:2px; background:var(--card); padding:4px; border-radius:100px; border:1px solid var(--line); box-shadow:var(--shadow-sm); }
+  .toggle-btn { background:transparent; border:none; color:var(--text-2); font-weight:700; font-size:12.5px; padding:9px 20px; border-radius:100px; cursor:pointer; transition:all 0.3s; }
+  .toggle-btn.active { background:var(--text-1); color:var(--bg-0); }
+  .phone { width:390px; height:800px; background:var(--bg-0); border-radius:48px; border:1px solid rgba(43,33,26,0.08); box-shadow:var(--shadow-lg), 0 0 0 10px #1C1712, 0 0 0 11px rgba(43,33,26,0.06); overflow:hidden; position:relative; display:flex; flex-direction:column; }
+  .notch { position:absolute; top:0; left:50%; transform:translateX(-50%); width:110px; height:24px; background:#1C1712; border-radius:0 0 16px 16px; z-index:50; }
+  .status-bar { height:48px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 26px 8px; font-size:12.5px; font-weight:700; color:var(--text-1); flex-shrink:0; }
+  .screen { flex:1; overflow-y:auto; display:none; flex-direction:column; }
+  .screen.active { display:flex; animation:fadeIn 0.35s ease; }
+  .screen::-webkit-scrollbar { width:0; }
+  @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+  .app-header { padding:6px 24px 20px; flex-shrink:0; display:flex; align-items:center; justify-content:space-between; }
+  .crest-row { display:flex; align-items:center; gap:13px; }
+  .crest { width:40px; height:40px; flex-shrink:0; animation:crestPulse 2.8s ease-in-out infinite; }
+  @keyframes crestPulse {
+    0%, 100% { filter:drop-shadow(0 3px 10px rgba(122,35,51,0.35)); }
+    50% { filter:drop-shadow(0 4px 16px rgba(201,162,75,0.55)); }
+  }
+  .team-name { font-family:'Bebas Neue', sans-serif; font-size:24px; color:var(--text-1); letter-spacing:0.5px; line-height:1; }
+  .team-sub { font-size:10px; color:var(--gold-deep); letter-spacing:2.5px; text-transform:uppercase; font-weight:700; margin-top:4px; }
+  .settings-icon { width:34px; height:34px; border-radius:10px; background:var(--card-soft); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--text-2); flex-shrink:0; font-size:15px; }
+  .fixture-card {
+    margin:6px 20px 24px; padding:22px; border-radius:22px; position:relative; overflow:hidden;
+    background:linear-gradient(155deg, var(--maroon) 0%, #5C1A26 60%, #431018 100%);
+    box-shadow:0 18px 40px -10px rgba(122,35,51,0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation:cardEntrance 0.7s cubic-bezier(0.16,1,0.3,1) backwards, cardGlow 3.5s ease-in-out infinite;
+  }
+  @keyframes cardEntrance { 0% { opacity:0; transform:translateY(16px) scale(0.97); } 100% { opacity:1; transform:translateY(0) scale(1); } }
+  @keyframes cardGlow {
+    0%, 100% { box-shadow:0 18px 40px -10px rgba(122,35,51,0.45), inset 0 1px 0 rgba(255,255,255,0.08); }
+    50% { box-shadow:0 18px 46px -8px rgba(122,35,51,0.65), inset 0 1px 0 rgba(255,255,255,0.12); }
+  }
+  .fixture-card::before {
+    content:''; position:absolute; inset:0; opacity:0.08; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 2 L34 20 L20 38 L6 20 Z' fill='none' stroke='%23FFFFFF' stroke-width='0.8'/%3E%3Ccircle cx='20' cy='20' r='2.5' fill='%23FFFFFF'/%3E%3C/svg%3E");
+  }
+  .fixture-eyebrow { font-size:10px; font-weight:700; letter-spacing:2px; color:#E8C878; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+  .fixture-eyebrow::before { content:''; width:5px; height:5px; border-radius:50%; background:#E8C878; }
+  .fixture-match { font-family:'Bebas Neue', sans-serif; font-size:23px; color:#fff; margin-bottom:8px; letter-spacing:0.5px; }
+  .fixture-meta { font-size:12px; color:rgba(255,255,255,0.75); font-weight:500; }
+  .section-label-row { display:flex; align-items:center; justify-content:space-between; padding:0 24px; margin:4px 0 12px; }
+  .section-label { font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--text-3); }
+  .view-all { font-size:10.5px; font-weight:800; color:var(--gold-deep); cursor:pointer; }
+  .h-scroll { display:flex; gap:12px; overflow-x:auto; padding:0 24px 28px; }
+  .h-scroll::-webkit-scrollbar { display:none; }
+  .clip-card { flex-shrink:0; width:132px; height:84px; border-radius:16px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-sm); display:flex; align-items:center; justify-content:center; position:relative; cursor:pointer; }
+  .clip-play { width:30px; height:30px; border-radius:50%; background:var(--maroon-soft); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--maroon); }
+  .clip-label { position:absolute; bottom:9px; left:11px; font-size:9.5px; color:var(--text-2); font-weight:700; }
+  .feed { padding:0 24px 28px; display:flex; flex-direction:column; gap:10px; }
+  .feed-item { display:flex; gap:13px; padding:14px; border-radius:16px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-sm); }
+  .feed-icon { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg, var(--maroon), #5C1A26); flex-shrink:0; }
+  .feed-text { font-size:12.5px; color:var(--text-1); line-height:1.5; font-weight:600; }
+  .feed-time { font-size:10px; color:var(--text-3); margin-top:4px; font-weight:700; }
+  .rising-banner { margin:6px 20px 24px; padding:22px; border-radius:22px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-md); }
+  .rising-title { font-family:'Bebas Neue', sans-serif; font-size:20px; color:var(--text-1); }
+  .rising-sub { font-size:11.5px; color:var(--text-2); margin:6px 0 18px; line-height:1.5; font-weight:500; }
+  .poll-option { display:flex; align-items:center; justify-content:space-between; padding:13px 16px; border-radius:14px; background:var(--card-soft); border:1px solid var(--line); margin-bottom:8px; cursor:pointer; position:relative; overflow:hidden; transition:all 0.25s; }
+  .poll-option.voted { border-color:var(--gold); }
+  .poll-fill { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg, var(--gold-tint), transparent); width:0%; transition:width 0.7s; z-index:0; }
+  .poll-name { font-size:13px; font-weight:700; color:var(--text-1); z-index:1; }
+  .poll-name span { color:var(--text-3); font-weight:600; }
+  .poll-pct { font-family:'Bebas Neue', sans-serif; font-size:17px; color:var(--gold-deep); z-index:1; opacity:0; transition:opacity 0.4s; }
+  .poll-pct.show { opacity:1; }
+  .player-row { display:flex; align-items:center; gap:13px; padding:14px 24px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .avatar { width:42px; height:42px; border-radius:12px; background:var(--maroon-soft); border:1px solid rgba(122,35,51,0.15); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue', sans-serif; color:var(--maroon); font-size:14px; flex-shrink:0; }
+  .avatar.sm { width:36px; height:36px; font-size:12px; border-radius:10px; }
+  .player-info { flex:1; }
+  .player-name { font-size:13px; font-weight:700; color:var(--text-1); }
+  .player-tag { font-size:9.5px; color:var(--gold-deep); text-transform:uppercase; letter-spacing:0.8px; margin-top:2px; font-weight:800; }
+  .player-stat-block { text-align:right; }
+  .player-stat { font-family:'Bebas Neue', sans-serif; font-size:19px; color:var(--text-1); }
+  .player-stat-label { font-size:8.5px; color:var(--text-3); font-weight:700; text-transform:uppercase; margin-top:2px; }
+  .view-full-squad-btn { margin:16px 24px 24px; padding:14px; border-radius:14px; background:var(--card-soft); border:1px dashed var(--line-strong); text-align:center; font-size:12.5px; font-weight:700; color:var(--gold-deep); cursor:pointer; }
+  .quiz-card { margin:6px 20px 20px; padding:22px; border-radius:22px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-md); }
+  .sponsor-tag { display:inline-flex; align-items:center; gap:7px; padding:6px 14px; border-radius:100px; background:var(--gold-tint); border:1px solid rgba(166,121,31,0.2); font-size:10px; color:var(--gold-deep); font-weight:800; margin-bottom:16px; }
+  .predict-match-line { font-size:11.5px; color:var(--text-2); font-weight:600; margin-bottom:4px; }
+  .predict-title { font-family:'Bebas Neue', sans-serif; font-size:19px; color:var(--text-1); margin-bottom:16px; letter-spacing:0.5px; }
+  .predict-q-block { margin-bottom:18px; display:none; animation:fadeIn 0.4s ease; }
+  .predict-q-block.active { display:block; }
+  .predict-progress { display:flex; gap:5px; margin-bottom:16px; }
+  .predict-progress-dot { flex:1; height:4px; border-radius:2px; background:var(--line-strong); }
+  .predict-progress-dot.done { background:var(--gold); }
+  .predict-progress-dot.current { background:var(--maroon); }
+  .predict-q-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; }
+  .predict-q-text { font-size:12.5px; font-weight:700; color:var(--text-1); flex:1; padding-right:8px; }
+  .predict-pts-badge { font-family:'Bebas Neue', sans-serif; font-size:11px; color:var(--gold-deep); background:var(--gold-tint); padding:3px 9px; border-radius:8px; flex-shrink:0; letter-spacing:0.3px; }
+  .predict-opts { display:flex; flex-wrap:wrap; gap:7px; }
+  .predict-opt {
+    padding:11px 15px; border-radius:13px; background:var(--card-soft); border:1px solid var(--line);
+    font-size:11.5px; font-weight:700; color:var(--text-1); cursor:pointer;
+    transition:all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow:0 1px 2px rgba(43,33,26,0.05);
+    position:relative; overflow:hidden;
+  }
+  .predict-opt:active { transform:scale(0.95); }
+  .predict-opt:hover { border-color:var(--line-strong); box-shadow:0 3px 8px rgba(43,33,26,0.08); }
+  .predict-opt.selected {
+    background:linear-gradient(155deg, var(--maroon) 0%, #5C1A26 100%);
+    border-color:transparent; color:#fff;
+    box-shadow:0 10px 22px -8px rgba(122,35,51,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+    transform:translateY(-2px);
+  }
+  .predict-opt.locked-correct {
+    background:linear-gradient(155deg, #5A9068, var(--green));
+    border-color:transparent; color:#fff;
+    box-shadow:0 10px 22px -8px rgba(78,138,92,0.5), inset 0 1px 0 rgba(255,255,255,0.18);
+  }
+  .predict-opt.locked-wrong { background:rgba(177,74,74,0.08); border-color:var(--red); color:var(--text-2); opacity:0.55; box-shadow:none; }
+  @keyframes shine { 0%, 15% { left:-60%; } 55%, 100% { left:130%; } }
+  .predict-locked-banner { display:flex; align-items:center; gap:10px; padding:13px 16px; border-radius:14px; background:var(--gold-tint); border:1px solid rgba(166,121,31,0.25); margin-top:6px; }
+  .predict-locked-text { font-size:11.5px; font-weight:700; color:var(--gold-deep); }
+  .predict-reveal-btn { width:100%; margin-top:10px; padding:11px; border-radius:12px; background:var(--card-soft); border:1px dashed var(--line-strong); color:var(--text-2); font-weight:700; font-size:11px; cursor:pointer; }
+  .predict-score-banner {
+    text-align:center; padding:20px; border-radius:18px; margin-top:6px; position:relative;
+    background:linear-gradient(150deg, var(--maroon), #431018);
+    box-shadow:0 18px 40px -12px rgba(122,35,51,0.5);
+    animation:scoreIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .predict-score-banner::before {
+    content:''; position:absolute; inset:0; opacity:0.08; pointer-events:none; border-radius:18px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 2 L34 20 L20 38 L6 20 Z' fill='none' stroke='%23FFFFFF' stroke-width='0.8'/%3E%3C/svg%3E");
+  }
+  @keyframes scoreIn { 0% { opacity:0; transform:scale(0.85) translateY(8px); } 100% { opacity:1; transform:scale(1) translateY(0); } }
+  .predict-score-num {
+    font-family:'Bebas Neue', sans-serif; font-size:40px; color:#fff; line-height:1;
+    text-shadow:0 2px 12px rgba(0,0,0,0.3); position:relative;
+    animation:scoreNumPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s backwards;
+  }
+  @keyframes scoreNumPop { 0% { transform:scale(0.6); opacity:0; } 60% { transform:scale(1.1); } 100% { transform:scale(1); opacity:1; } }
+  .confetti-piece {
+    position:absolute; top:-10px; width:6px; height:10px; opacity:0.9;
+    animation:confettiFall 1.8s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform:translateY(0) rotate(0deg); opacity:1; }
+    100% { transform:translateY(140px) rotate(540deg); opacity:0; }
+  }
+  .predict-score-label { font-size:10px; color:rgba(255,255,255,0.7); font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+  .leaderboard-row { display:flex; align-items:center; gap:13px; padding:12px 24px; }
+  .rank { font-family:'Bebas Neue', sans-serif; font-size:16px; color:var(--text-3); width:24px; }
+  .rank.gold-rank { color:var(--gold-deep); }
+  .lb-name { flex:1; font-size:12.5px; color:var(--text-1); font-weight:700; }
+  .lb-pts { font-family:'Bebas Neue', sans-serif; font-size:15px; color:var(--text-2); }
+  .sponsors-list { padding:6px 24px 24px; display:flex; flex-direction:column; gap:22px; }
+  .sponsor-tier-label { font-size:10px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--text-3); margin-bottom:10px; }
+  .sponsor-card-full { display:flex; align-items:center; gap:16px; padding:18px; border-radius:18px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-sm); cursor:pointer; }
+  .sponsor-logo-box { width:56px; height:56px; border-radius:14px; background:var(--card-soft); border:1px solid var(--line); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue', sans-serif; font-size:18px; color:var(--gold-deep); }
+  .sponsor-name-full { font-size:14px; font-weight:700; color:var(--text-1); }
+  .sponsor-tier-tag { font-size:9.5px; color:var(--text-3); text-transform:uppercase; font-weight:700; margin-top:3px; }
+  .cal-card { margin:6px 20px 22px; padding:20px; border-radius:22px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow-md); }
+  .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .cal-month { font-family:'Bebas Neue', sans-serif; font-size:18px; color:var(--text-1); letter-spacing:0.5px; }
+  .cal-nav { display:flex; gap:8px; }
+  .cal-nav-btn { width:26px; height:26px; border-radius:8px; background:var(--card-soft); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--text-2); font-size:12px; cursor:pointer; }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .cal-dow { font-size:9px; font-weight:800; color:var(--text-3); text-align:center; text-transform:uppercase; padding-bottom:6px; }
+  .cal-day { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:10px; font-size:12px; font-weight:600; color:var(--text-2); position:relative; }
+  .cal-day.empty { visibility:hidden; }
+  .cal-day.match { background:var(--maroon); color:#fff; font-weight:800; cursor:pointer; box-shadow:0 4px 10px -3px rgba(122,35,51,0.5); }
+  .cal-day.today { border:1.5px solid var(--gold); color:var(--gold-deep); font-weight:800; }
+  .cal-legend { display:flex; align-items:center; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+  .cal-legend-dot { width:10px; height:10px; border-radius:3px; background:var(--maroon); }
+  .cal-legend-text { font-size:10.5px; color:var(--text-2); font-weight:600; }
+  .fixture-list-item { display:flex; align-items:center; gap:14px; padding:14px 24px; border-bottom:1px solid var(--line); }
+  .fixture-date-box { width:46px; height:46px; border-radius:12px; background:var(--maroon-soft); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; }
+  .fixture-date-num { font-family:'Bebas Neue', sans-serif; font-size:17px; color:var(--maroon); line-height:1; }
+  .fixture-date-mon { font-size:7.5px; color:var(--maroon); font-weight:800; text-transform:uppercase; }
+  .fixture-list-opp { font-size:13px; font-weight:700; color:var(--text-1); }
+  .fixture-list-venue { font-size:10.5px; color:var(--text-3); font-weight:600; margin-top:2px; }
+  .fixture-tag-home { font-size:8.5px; font-weight:800; color:var(--gold-deep); background:var(--gold-tint); padding:3px 8px; border-radius:6px; text-transform:uppercase; }
+  .bottom-nav { display:flex; background:rgba(247,242,231,0.9); backdrop-filter:blur(20px); border-top:1px solid var(--line); flex-shrink:0; padding-bottom:8px; }
+  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 0 4px; cursor:pointer; color:var(--text-3); transition:all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .nav-item .nav-icon-wrap { padding:5px 14px; border-radius:12px; transition:all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .nav-item.active { color:var(--maroon); }
+  .nav-item.active .nav-icon-wrap { background:var(--gold-tint); transform:translateY(-2px); }
+  .nav-icon { width:19px; height:19px; }
+  .nav-label { font-size:8.3px; font-weight:800; text-transform:uppercase; }
+  .pr-header { padding:0px 24px 10px; }
+  .pr-title { font-family:'Bebas Neue', sans-serif; font-size:22px; color:var(--text-1); }
+  .pr-sub { font-size:12px; color:var(--text-2); margin-top:5px; font-weight:600; }
+  .pr-input-wrap { padding:18px 24px 0; }
+  .pr-input-label { font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-3); margin-bottom:8px; }
+  .pr-input { width:100%; background:var(--card); border:1px solid var(--line-strong); border-radius:16px; padding:16px; color:var(--text-1); font-size:13px; font-weight:600; resize:none; height:76px; box-shadow:var(--shadow-sm); }
+  .pr-input:focus { outline:none; border-color:var(--gold); }
+  .pr-generate { margin:14px 24px 22px; background:var(--maroon); border:none; border-radius:16px; padding:15px; width:calc(100% - 48px); font-weight:800; font-size:13px; color:#fff; cursor:pointer; box-shadow:0 10px 24px -8px rgba(122,35,51,0.5); }
+  .pr-results { padding:0 24px 24px; display:flex; flex-direction:column; gap:14px; }
+  .pr-output-card { border-radius:18px; overflow:hidden; border:1px solid var(--line); box-shadow:var(--shadow-md); opacity:0; transform:translateY(12px); animation:cardIn 0.6s forwards; }
+  .pr-output-card:nth-child(1) { animation-delay:0.05s; } .pr-output-card:nth-child(2) { animation-delay:0.2s; } .pr-output-card:nth-child(3) { animation-delay:0.35s; }
+  @keyframes cardIn { to{opacity:1; transform:translateY(0);} }
+  .pr-graphic { height:148px; padding:18px; display:flex; flex-direction:column; justify-content:flex-end; position:relative; background:linear-gradient(150deg, var(--maroon), #4A1420); }
+  .pr-graphic-label { position:absolute; top:14px; left:18px; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:#E8C878; font-weight:800; }
+  .pr-graphic-stat { font-family:'Bebas Neue', sans-serif; font-size:32px; color:#fff; }
+  .pr-graphic-name { font-size:12px; color:rgba(255,255,255,0.7); margin-top:5px; font-weight:600; }
+  .pr-graphic-foot { background:var(--card-soft); padding:10px 18px; font-size:9.5px; color:var(--text-3); font-weight:700; display:flex; justify-content:space-between; }
+  .footer-note { text-align:center; color:var(--text-3); font-size:11px; max-width:390px; line-height:1.6; font-weight:600; }
+  .modal-overlay { position:absolute; inset:0; background:rgba(43,33,26,0.35); z-index:200; display:none; align-items:flex-end; }
+  .modal-overlay.show { display:flex; animation:fadeIn 0.25s ease; }
+  .modal-sheet { width:100%; max-height:82%; background:var(--bg-0); border-radius:28px 28px 0 0; display:flex; flex-direction:column; transform:translateY(100%); transition:transform 0.35s cubic-bezier(0.16,1,0.3,1); }
+  .modal-overlay.show .modal-sheet { transform:translateY(0); }
+  .modal-handle { width:36px; height:4px; background:var(--line-strong); border-radius:3px; margin:12px auto 6px; }
+  .modal-header { display:flex; align-items:center; justify-content:space-between; padding:12px 24px 16px; border-bottom:1px solid var(--line); }
+  .modal-title { font-family:'Bebas Neue', sans-serif; font-size:19px; color:var(--text-1); }
+  .modal-close { width:30px; height:30px; border-radius:9px; background:var(--card-soft); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-2); font-size:14px; }
+  .modal-body { overflow-y:auto; flex:1; }
+  .modal-tier-label { font-size:10px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--gold-deep); padding:16px 24px 8px; background:var(--bg-0); position:sticky; top:0; }
+
+  /* ── Top-right menu ── */
+  .menu-item { display:flex; align-items:center; gap:14px; padding:15px 24px; cursor:pointer; border-bottom:1px solid var(--line); }
+  .menu-item:last-child { border-bottom:none; }
+  .menu-icon-box { width:38px; height:38px; border-radius:11px; background:var(--card-soft); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .menu-item-text { font-size:13px; font-weight:700; color:var(--text-1); }
+  .menu-item-sub { font-size:10.5px; color:var(--text-3); font-weight:600; margin-top:1px; }
+  .menu-user-card { display:flex; align-items:center; gap:13px; padding:18px 24px; background:var(--card-soft); margin:0 0 4px; }
+  .menu-user-avatar { width:46px; height:46px; border-radius:50%; background:var(--maroon); color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue', sans-serif; font-size:16px; }
+  .menu-user-name { font-size:13.5px; font-weight:700; color:var(--text-1); }
+  .menu-user-status { font-size:10.5px; color:var(--gold-deep); font-weight:700; margin-top:2px; }
+
+  /* ── Venue guide ── */
+  .venue-hero {
+    margin:6px 20px 20px; border-radius:20px; overflow:hidden; padding:22px; position:relative;
+    background:linear-gradient(150deg, var(--maroon), #431018);
+    box-shadow:0 18px 40px -12px rgba(122,35,51,0.45);
+  }
+  .venue-hero::before {
+    content:''; position:absolute; inset:0; opacity:0.08; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 2 L34 20 L20 38 L6 20 Z' fill='none' stroke='%23FFFFFF' stroke-width='0.8'/%3E%3Ccircle cx='20' cy='20' r='2.5' fill='%23FFFFFF'/%3E%3C/svg%3E");
+  }
+  .venue-hero-name { font-family:'Bebas Neue', sans-serif; font-size:22px; color:#fff; }
+  .venue-hero-sub { font-size:11.5px; color:rgba(255,255,255,0.7); margin-top:4px; font-weight:600; }
+  .venue-info-row { display:flex; align-items:flex-start; gap:14px; padding:14px 24px; border-bottom:1px solid var(--line); }
+  .venue-info-icon { width:36px; height:36px; border-radius:10px; background:var(--gold-tint); display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+  .venue-info-label { font-size:9.5px; color:var(--text-3); font-weight:800; text-transform:uppercase; letter-spacing:0.8px; }
+  .venue-info-text { font-size:12.5px; color:var(--text-1); font-weight:600; margin-top:3px; line-height:1.4; }
+  .ticket-card { margin:16px 24px; padding:18px; border-radius:16px; background:var(--gold-tint); border:1px solid rgba(166,121,31,0.25); }
+  .ticket-match { font-size:12.5px; font-weight:700; color:var(--text-1); }
+  .ticket-date { font-size:10.5px; color:var(--text-2); font-weight:600; margin-top:2px; }
+  .ticket-btn {
+    margin-top:12px; width:100%; padding:13px; border-radius:13px; color:#fff; border:none;
+    font-weight:800; font-size:12px; cursor:pointer; position:relative; overflow:hidden;
+    background:linear-gradient(155deg, var(--maroon) 0%, #5C1A26 100%);
+    box-shadow:0 12px 26px -8px rgba(122,35,51,0.5), inset 0 1px 0 rgba(255,255,255,0.15);
+    transition:transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .ticket-btn:active { transform:scale(0.97); }
+  .ticket-btn::after {
+    content:''; position:absolute; top:0; left:-60%; width:50%; height:100%;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation:shine 4s ease-in-out infinite;
+  }
+
+  /* ── Dashboard ── */
+  .dash-hero {
+    margin:6px 20px 20px; padding:26px 22px; border-radius:20px; text-align:center; position:relative; overflow:hidden;
+    background:linear-gradient(150deg, var(--maroon), #431018);
+    box-shadow:0 18px 40px -12px rgba(122,35,51,0.45);
+  }
+  .dash-hero::before {
+    content:''; position:absolute; inset:0; opacity:0.08; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 2 L34 20 L20 38 L6 20 Z' fill='none' stroke='%23FFFFFF' stroke-width='0.8'/%3E%3Ccircle cx='20' cy='20' r='2.5' fill='%23FFFFFF'/%3E%3C/svg%3E");
+  }
+  .dash-hero-num { font-family:'Bebas Neue', sans-serif; font-size:44px; color:#fff; line-height:1; }
+  .dash-hero-label { font-size:10.5px; color:rgba(255,255,255,0.7); font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-top:6px; }
+  .dash-stat-row { display:flex; gap:10px; padding:0 20px 20px; }
+  .dash-stat-card { flex:1; padding:16px; border-radius:14px; background:var(--card); border:1px solid var(--line); text-align:center; }
+  .dash-stat-num { font-family:'Bebas Neue', sans-serif; font-size:22px; color:var(--text-1); }
+  .dash-stat-label { font-size:9px; color:var(--text-3); font-weight:700; text-transform:uppercase; margin-top:3px; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="demo-label">Jalandhar Warriors — Sher-e-Punjab T20 League — App Concept</div>
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar"><span>9:41</span><span>••••  ▲  ▮</span></div>
+    <div id="fan-app" style="display:flex; flex-direction:column; flex:1; min-height:0; position:relative;">
+      <div style="flex:1; min-height:0; display:flex; flex-direction:column;">
+
+        <div class="screen active" id="screen-home">
+          <div class="app-header">
+            <div class="crest-row">
+              <svg class="crest" viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="22" fill="#7A2333"/>
+                <path d="M24 9 L30 14 V24 C30 31 24 36 24 36 C24 36 18 31 18 24 V14 Z" fill="#E8C878"/>
+                <path d="M24 13 L27 16 V23.5 C27 28 24 31.5 24 31.5 C24 31.5 21 28 21 23.5 V16 Z" fill="#7A2333"/>
+                <path d="M24 16 L24 27" stroke="#E8C878" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M20.5 19 L27.5 19" stroke="#E8C878" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <div><div class="team-name">JALANDHAR WARRIORS</div><div class="team-sub">Sher-e-Punjab T20</div></div>
+            </div>
+            <div class="settings-icon" onclick="openMenu()">⋮</div>
+          </div>
+          <div class="fixture-card">
+            <div class="fixture-eyebrow">Next Fixture</div>
+            <div class="fixture-match">Warriors vs Ludhiana</div>
+            <div class="fixture-meta">Sept 3, 2026 · 7:30 PM · PCA Stadium, Mohali</div>
+          </div>
+          <div class="section-label-row"><span class="section-label">Behind The Scenes</span></div>
+          <div class="h-scroll">
+            <div class="clip-card"><div class="clip-play">▶</div><div class="clip-label">Nets · Day 1</div></div>
+            <div class="clip-card"><div class="clip-play">▶</div><div class="clip-label">Training Cam</div></div>
+            <div class="clip-card"><div class="clip-play">▶</div><div class="clip-label">Squad Huddle</div></div>
+          </div>
+          <div class="section-label-row"><span class="section-label">Latest</span><span class="view-all">View All</span></div>
+          <div class="feed">
+            <div class="feed-item"><div class="feed-icon"></div><div><div class="feed-text">Jalandhar Warriors squad announced — 20 players confirmed after auction day.</div><div class="feed-time">2 HOURS AGO</div></div></div>
+            <div class="feed-item"><div class="feed-icon"></div><div><div class="feed-text">New training kit revealed for 2026 season.</div><div class="feed-time">5 HOURS AGO</div></div></div>
+            <div class="feed-item"><div class="feed-icon"></div><div><div class="feed-text">Season opener confirmed — Aug 30, running through Sept 13.</div><div class="feed-time">3 DAYS AGO</div></div></div>
+          </div>
+        </div>
+
+        <div class="screen" id="screen-squad">
+          <div class="app-header"><div class="team-name" style="font-size:21px;">JALANDHAR WARRIORS</div><div class="settings-icon" onclick="openMenu()">⋮</div></div>
+          <div class="rising-banner">
+            <div class="rising-title">Rising Stars</div>
+            <div class="rising-sub">Vote for whose journey we tell next — district and U-23 talent stepping up this season.</div>
+            <div class="poll-option" onclick="votePoll(this)"><div class="poll-fill"></div><span class="poll-name">Manvir Bhatti <span>(District)</span></span><span class="poll-pct">58%</span></div>
+            <div class="poll-option" onclick="votePoll(this)"><div class="poll-fill"></div><span class="poll-name">Ekamjot Sran <span>(U-23)</span></span><span class="poll-pct">42%</span></div>
+          </div>
+          <div class="section-label-row"><span class="section-label">The Squad</span></div>
+          <div class="player-row"><div class="avatar">MB</div><div class="player-info"><div class="player-name">Manvir Bhatti</div><div class="player-tag">Marquee · Bowler</div></div><div class="player-stat-block"><div class="player-stat">3/19</div><div class="player-stat-label">Last Match</div></div></div>
+          <div class="player-row"><div class="avatar">ES</div><div class="player-info"><div class="player-name">Ekamjot Sran</div><div class="player-tag">U-23 · All-rounder</div></div><div class="player-stat-block"><div class="player-stat">47(29)</div><div class="player-stat-label">Last Match</div></div></div>
+          <div class="player-row"><div class="avatar">RD</div><div class="player-info"><div class="player-name">Ravi Dogra</div><div class="player-tag">District · Batsman</div></div><div class="player-stat-block"><div class="player-stat">380</div><div class="player-stat-label">Season Runs</div></div></div>
+          <div class="player-row" style="border-bottom:none;"><div class="avatar">JW</div><div class="player-info"><div class="player-name">Jaskaran Walia</div><div class="player-tag">First-Class · Batter</div></div><div class="player-stat-block"><div class="player-stat">—</div><div class="player-stat-label">Season Runs</div></div></div>
+          <div class="view-full-squad-btn" onclick="openModal('squad-modal')">View Full Squad — 20 Players</div>
+        </div>
+
+        <div class="screen" id="screen-play">
+          <div class="app-header"><div class="team-name" style="font-size:21px;">PREDICT & WIN</div></div>
+          <div class="quiz-card">
+            <div class="sponsor-tag">Presented by Doaba Motors</div>
+            <div class="predict-match-line">Predictions for:</div>
+            <div class="predict-title">Warriors vs Ludhiana — Sept 3</div>
+
+            <div class="predict-progress">
+              <div class="predict-progress-dot current" id="pdot-1"></div>
+              <div class="predict-progress-dot" id="pdot-2"></div>
+              <div class="predict-progress-dot" id="pdot-3"></div>
+              <div class="predict-progress-dot" id="pdot-4"></div>
+              <div class="predict-progress-dot" id="pdot-5"></div>
+            </div>
+
+            <div class="predict-q-block active" id="pblock-1">
+              <div class="predict-q-head"><div class="predict-q-text">Who will score the most runs for Jalandhar?</div><div class="predict-pts-badge">10 PTS</div></div>
+              <div class="predict-opts" data-q="1">
+                <div class="predict-opt" onclick="selectOpt(this,1)">Manvir Bhatti</div>
+                <div class="predict-opt" onclick="selectOpt(this,1)">Ekamjot Sran</div>
+                <div class="predict-opt" onclick="selectOpt(this,1)">Ravi Dogra</div>
+              </div>
+            </div>
+
+            <div class="predict-q-block" id="pblock-2">
+              <div class="predict-q-head"><div class="predict-q-text">Who will take the most wickets for Jalandhar?</div><div class="predict-pts-badge">10 PTS</div></div>
+              <div class="predict-opts" data-q="2">
+                <div class="predict-opt" onclick="selectOpt(this,2)">Manvir Bhatti</div>
+                <div class="predict-opt" onclick="selectOpt(this,2)">Navdeep Bal</div>
+                <div class="predict-opt" onclick="selectOpt(this,2)">Dilraj Sekhon</div>
+              </div>
+            </div>
+
+            <div class="predict-q-block" id="pblock-3">
+              <div class="predict-q-head"><div class="predict-q-text">Who will win the match?</div><div class="predict-pts-badge">10 PTS</div></div>
+              <div class="predict-opts" data-q="3">
+                <div class="predict-opt" onclick="selectOpt(this,3)">Jalandhar Warriors</div>
+                <div class="predict-opt" onclick="selectOpt(this,3)">Ludhiana</div>
+              </div>
+            </div>
+
+            <div class="predict-q-block" id="pblock-4">
+              <div class="predict-q-head"><div class="predict-q-text">Who will be Player of the Match?</div><div class="predict-pts-badge">10 PTS</div></div>
+              <div class="predict-opts" data-q="4">
+                <div class="predict-opt" onclick="selectOpt(this,4)">Manvir Bhatti</div>
+                <div class="predict-opt" onclick="selectOpt(this,4)">Ekamjot Sran</div>
+                <div class="predict-opt" onclick="selectOpt(this,4)">Gurpal Aujla</div>
+              </div>
+            </div>
+
+            <div class="predict-q-block" id="pblock-5" style="margin-bottom:6px;">
+              <div class="predict-q-head"><div class="predict-q-text">Who will take the most catches?</div><div class="predict-pts-badge">10 PTS</div></div>
+              <div class="predict-opts" data-q="5">
+                <div class="predict-opt" onclick="selectOpt(this,5)">Sahil Khosla</div>
+                <div class="predict-opt" onclick="selectOpt(this,5)">Jaskaran Walia</div>
+                <div class="predict-opt" onclick="selectOpt(this,5)">Ravi Dogra</div>
+              </div>
+            </div>
+
+            <div id="predict-locked" style="display:none;">
+              <div class="predict-locked-banner">
+                <span style="font-size:16px;">🔒</span>
+                <div class="predict-locked-text">Predictions locked — up to 50 points available. Results reveal after the match.</div>
+              </div>
+              <div class="predict-reveal-btn" onclick="revealResults()">▶ Preview: What Results Look Like After The Match (demo)</div>
+            </div>
+
+            <div id="predict-results" style="display:none;"></div>
+          </div>
+
+          <div class="section-label-row"><span class="section-label">Season Leaderboard</span></div>
+          <div class="leaderboard-row"><span class="rank gold-rank">01</span><span class="lb-name">JalWarrior_Ravi</span><span class="lb-pts">240</span></div>
+          <div class="leaderboard-row"><span class="rank gold-rank">02</span><span class="lb-name">Manvir_Fan99</span><span class="lb-pts">220</span></div>
+          <div class="leaderboard-row"><span class="rank gold-rank">03</span><span class="lb-name">JalandharPride</span><span class="lb-pts">190</span></div>
+          <div class="leaderboard-row"><span class="rank">04</span><span class="lb-name">Sukhi_JW</span><span class="lb-pts">170</span></div>
+          <div class="leaderboard-row" style="padding-bottom:24px;"><span class="rank">05</span><span class="lb-name">WarriorNation</span><span class="lb-pts">150</span></div>
+        </div>
+
+        <div class="screen" id="screen-schedule">
+          <div class="app-header"><div class="team-name" style="font-size:21px;">SCHEDULE</div></div>
+          <div class="cal-card">
+            <div class="cal-header"><div class="cal-month">September 2026</div><div class="cal-nav"><div class="cal-nav-btn">‹</div><div class="cal-nav-btn">›</div></div></div>
+            <div class="cal-grid">
+              <div class="cal-dow">S</div><div class="cal-dow">M</div><div class="cal-dow">T</div><div class="cal-dow">W</div><div class="cal-dow">T</div><div class="cal-dow">F</div><div class="cal-dow">S</div>
+              <div class="cal-day empty"></div><div class="cal-day empty"></div>
+              <div class="cal-day today">1</div><div class="cal-day">2</div>
+              <div class="cal-day match" title="vs Ludhiana">3</div>
+              <div class="cal-day">4</div><div class="cal-day">5</div>
+              <div class="cal-day match" title="vs Amritsar">6</div>
+              <div class="cal-day">7</div><div class="cal-day">8</div>
+              <div class="cal-day match" title="vs Fazilka">9</div>
+              <div class="cal-day">10</div>
+              <div class="cal-day match" title="vs Mohali">11</div>
+              <div class="cal-day">12</div>
+              <div class="cal-day match" title="vs Bathinda">13</div>
+            </div>
+            <div class="cal-legend"><div class="cal-legend-dot"></div><div class="cal-legend-text">Warriors match day</div></div>
+          </div>
+          <div class="section-label-row"><span class="section-label">Full Fixture List</span></div>
+          <div class="fixture-list-item"><div class="fixture-date-box"><div class="fixture-date-num">3</div><div class="fixture-date-mon">SEP</div></div><div style="flex:1;"><div class="fixture-list-opp">Warriors vs Ludhiana</div><div class="fixture-list-venue">PCA Stadium, Mohali</div></div><div class="fixture-tag-home">Home</div></div>
+          <div class="fixture-list-item"><div class="fixture-date-box"><div class="fixture-date-num">6</div><div class="fixture-date-mon">SEP</div></div><div style="flex:1;"><div class="fixture-list-opp">Warriors vs Amritsar</div><div class="fixture-list-venue">Away</div></div></div>
+          <div class="fixture-list-item"><div class="fixture-date-box"><div class="fixture-date-num">9</div><div class="fixture-date-mon">SEP</div></div><div style="flex:1;"><div class="fixture-list-opp">Warriors vs Fazilka</div><div class="fixture-list-venue">PCA Stadium, Mohali</div></div><div class="fixture-tag-home">Home</div></div>
+          <div class="fixture-list-item"><div class="fixture-date-box"><div class="fixture-date-num">11</div><div class="fixture-date-mon">SEP</div></div><div style="flex:1;"><div class="fixture-list-opp">Warriors vs Mohali</div><div class="fixture-list-venue">Away</div></div></div>
+          <div class="fixture-list-item" style="border-bottom:none; padding-bottom:24px;"><div class="fixture-date-box"><div class="fixture-date-num">13</div><div class="fixture-date-mon">SEP</div></div><div style="flex:1;"><div class="fixture-list-opp">Warriors vs Bathinda</div><div class="fixture-list-venue">PCA Stadium, Mohali</div></div><div class="fixture-tag-home">Home</div></div>
+        </div>
+
+        <div class="screen" id="screen-sponsors">
+          <div class="app-header"><div class="team-name" style="font-size:21px;">OUR PARTNERS</div></div>
+          <div class="sponsors-list">
+            <div><div class="sponsor-tier-label">Title Sponsor</div><div class="sponsor-card-full"><div class="sponsor-logo-box">DM</div><div><div class="sponsor-name-full">Doaba Motors</div><div class="sponsor-tier-tag">Title Sponsor</div></div></div></div>
+            <div><div class="sponsor-tier-label">Kit Sponsor</div><div class="sponsor-card-full"><div class="sponsor-logo-box">PT</div><div><div class="sponsor-name-full">Punjab Textiles Co.</div><div class="sponsor-tier-tag">Kit Sponsor</div></div></div></div>
+            <div><div class="sponsor-tier-label">Official Partner</div><div class="sponsor-card-full"><div class="sponsor-logo-box">JB</div><div><div class="sponsor-name-full">Jalandhar Bank</div><div class="sponsor-tier-tag">Official Partner</div></div></div></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="bottom-nav" id="fan-nav">
+        <div class="nav-item active" onclick="showScreen('home', this)"><div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg></div><span class="nav-label">Home</span></div>
+        <div class="nav-item" onclick="showScreen('squad', this)"><div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="7" r="3.2"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="8" r="2.6"/><path d="M15.5 14.2c2.7.3 4.9 2.5 4.9 5.8"/></svg></div><span class="nav-label">Squad</span></div>
+        <div class="nav-item" onclick="showScreen('schedule', this)"><div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 9h18M8 3v4M16 3v4"/></svg></div><span class="nav-label">Schedule</span></div>
+        <div class="nav-item" onclick="showScreen('play', this)"><div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9.5 9l5.5 3-5.5 3z" fill="currentColor" stroke="none"/></svg></div><span class="nav-label">Play</span></div>
+        <div class="nav-item" onclick="showScreen('sponsors', this)"><div class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l2.5 5.5L20 9l-4.2 4 1 5.8L12 16l-4.8 2.8 1-5.8L4 9l5.5-.5z"/></svg></div><span class="nav-label">Sponsors</span></div>
+      </div>
+
+      <div class="modal-overlay" id="squad-modal">
+        <div class="modal-sheet">
+          <div class="modal-handle"></div>
+          <div class="modal-header"><div class="modal-title">Full Squad — 20 Players</div><div class="modal-close" onclick="closeModal('squad-modal')">✕</div></div>
+          <div class="modal-body">
+            <div class="modal-tier-label">Marquee & Icon</div>
+            <div class="player-row"><div class="avatar sm">MB</div><div class="player-info"><div class="player-name">Manvir Bhatti</div><div class="player-tag">Marquee · Bowler</div></div></div>
+            <div class="player-row"><div class="avatar sm">GA</div><div class="player-info"><div class="player-name">Gurpal Aujla</div><div class="player-tag">Icon · Batter</div></div></div>
+            <div class="player-row"><div class="avatar sm">SK</div><div class="player-info"><div class="player-name">Sahil Khosla</div><div class="player-tag">Icon · Wicketkeeper</div></div></div>
+            <div class="modal-tier-label">Punjab First-Class</div>
+            <div class="player-row"><div class="avatar sm">JW</div><div class="player-info"><div class="player-name">Jaskaran Walia</div><div class="player-tag">First-Class · Batter</div></div></div>
+            <div class="player-row"><div class="avatar sm">RB</div><div class="player-info"><div class="player-name">Rohit Behl</div><div class="player-tag">First-Class · Bowler</div></div></div>
+            <div class="player-row"><div class="avatar sm">TG</div><div class="player-info"><div class="player-name">Tejinder Garcha</div><div class="player-tag">First-Class · All-rounder</div></div></div>
+            <div class="player-row"><div class="avatar sm">NB</div><div class="player-info"><div class="player-name">Navdeep Bal</div><div class="player-tag">First-Class · Bowler</div></div></div>
+            <div class="modal-tier-label">U-23</div>
+            <div class="player-row"><div class="avatar sm">ES</div><div class="player-info"><div class="player-name">Ekamjot Sran</div><div class="player-tag">U-23 · All-rounder</div></div></div>
+            <div class="player-row"><div class="avatar sm">HP</div><div class="player-info"><div class="player-name">Harman Pal</div><div class="player-tag">U-23 · Batter</div></div></div>
+            <div class="player-row"><div class="avatar sm">DS</div><div class="player-info"><div class="player-name">Dilraj Sekhon</div><div class="player-tag">U-23 · Bowler</div></div></div>
+            <div class="player-row"><div class="avatar sm">AK</div><div class="player-info"><div class="player-name">Amritpal Kang</div><div class="player-tag">U-23 · Wicketkeeper</div></div></div>
+            <div class="modal-tier-label">U-19</div>
+            <div class="player-row"><div class="avatar sm">VS</div><div class="player-info"><div class="player-name">Veer Sahota</div><div class="player-tag">U-19 · Batter</div></div></div>
+            <div class="player-row"><div class="avatar sm">KG</div><div class="player-info"><div class="player-name">Karan Gill</div><div class="player-tag">U-19 · Bowler</div></div></div>
+            <div class="player-row"><div class="avatar sm">RA</div><div class="player-info"><div class="player-name">Ripan Anand</div><div class="player-tag">U-19 · All-rounder</div></div></div>
+            <div class="modal-tier-label">District</div>
+            <div class="player-row"><div class="avatar sm">RD</div><div class="player-info"><div class="player-name">Ravi Dogra</div><div class="player-tag">District · Batsman</div></div></div>
+            <div class="player-row"><div class="avatar sm">BC</div><div class="player-info"><div class="player-name">Baljit Chahal</div><div class="player-tag">District · Bowler</div></div></div>
+            <div class="player-row"><div class="avatar sm">HM</div><div class="player-info"><div class="player-name">Harjot Mahal</div><div class="player-tag">District · All-rounder</div></div></div>
+            <div class="player-row"><div class="avatar sm">SJ</div><div class="player-info"><div class="player-name">Simran Josan</div><div class="player-tag">District · Wicketkeeper</div></div></div>
+            <div class="player-row"><div class="avatar sm">VP</div><div class="player-info"><div class="player-name">Vikram Pabla</div><div class="player-tag">District · Batsman</div></div></div>
+            <div class="player-row" style="border-bottom:none; padding-bottom:20px;"><div class="avatar sm">JS</div><div class="player-info"><div class="player-name">Jagdeep Sohal</div><div class="player-tag">District · Bowler</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN MENU -->
+      <div class="modal-overlay" id="main-menu">
+        <div class="modal-sheet">
+          <div class="modal-handle"></div>
+          <div class="menu-user-card">
+            <div class="menu-user-avatar" id="menu-avatar">G</div>
+            <div>
+              <div class="menu-user-name" id="menu-username">Guest User</div>
+              <div class="menu-user-status" id="menu-status">Not logged in</div>
+            </div>
+          </div>
+          <div class="menu-item" onclick="toggleLogin()">
+            <div class="menu-icon-box">👤</div>
+            <div><div class="menu-item-text" id="menu-login-text">Log In</div><div class="menu-item-sub">Sync your predictions & points</div></div>
+          </div>
+          <div class="menu-item" onclick="closeMenu(); openModal('venue-modal');">
+            <div class="menu-icon-box">🎫</div>
+            <div><div class="menu-item-text">Match Tickets & Venue Guide</div><div class="menu-item-sub">PCA Stadium, Mohali</div></div>
+          </div>
+          <div class="menu-item" onclick="closeMenu(); openModal('dash-modal');">
+            <div class="menu-icon-box">📊</div>
+            <div><div class="menu-item-text">My Dashboard</div><div class="menu-item-sub">Your points & prediction history</div></div>
+          </div>
+          <div class="menu-item" onclick="closeMenu()">
+            <div class="menu-icon-box">⚙️</div>
+            <div><div class="menu-item-text">Settings</div><div class="menu-item-sub">Notifications, language, account</div></div>
+          </div>
+          <div style="padding:16px 24px 24px;">
+            <div class="modal-close" onclick="closeMenu()" style="width:100%; border-radius:12px;">Close</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VENUE GUIDE & TICKETS -->
+      <div class="modal-overlay" id="venue-modal">
+        <div class="modal-sheet">
+          <div class="modal-handle"></div>
+          <div class="modal-header"><div class="modal-title">Tickets & Venue Guide</div><div class="modal-close" onclick="closeModal('venue-modal')">✕</div></div>
+          <div class="modal-body">
+            <div class="venue-hero">
+              <div class="venue-hero-name">PCA Stadium, Mohali</div>
+              <div class="venue-hero-sub">Home ground — Jalandhar Warriors</div>
+            </div>
+            <div class="ticket-card">
+              <div class="ticket-match">Warriors vs Ludhiana</div>
+              <div class="ticket-date">Sept 3, 2026 · 7:30 PM</div>
+              <button class="ticket-btn">Book Tickets</button>
+            </div>
+            <div class="venue-info-row"><div class="venue-info-icon">📍</div><div><div class="venue-info-label">Address</div><div class="venue-info-text">PCA Stadium, Sector 63, Sahibzada Ajit Singh Nagar, Mohali, Punjab</div></div></div>
+            <div class="venue-info-row"><div class="venue-info-icon">🚗</div><div><div class="venue-info-label">Parking</div><div class="venue-info-text">Available on-site — Gates open 2 hours before match time</div></div></div>
+            <div class="venue-info-row"><div class="venue-info-icon">🎟️</div><div><div class="venue-info-label">Entry</div><div class="venue-info-text">Digital tickets accepted — show QR code at Gate 3 or 4</div></div></div>
+            <div class="venue-info-row" style="border-bottom:none;"><div class="venue-info-icon">🍿</div><div><div class="venue-info-label">Inside the Stadium</div><div class="venue-info-text">Food stalls, merchandise counter, and fan zone available near the North Stand</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div class="modal-overlay" id="dash-modal">
+        <div class="modal-sheet">
+          <div class="modal-handle"></div>
+          <div class="modal-header"><div class="modal-title">My Dashboard</div><div class="modal-close" onclick="closeModal('dash-modal')">✕</div></div>
+          <div class="modal-body">
+            <div class="dash-hero">
+              <div class="dash-hero-num" id="dash-total-points">180</div>
+              <div class="dash-hero-label">Total Season Points</div>
+            </div>
+            <div class="dash-stat-row">
+              <div class="dash-stat-card"><div class="dash-stat-num">#7</div><div class="dash-stat-label">Season Rank</div></div>
+              <div class="dash-stat-card"><div class="dash-stat-num">3</div><div class="dash-stat-label">Matches Played</div></div>
+              <div class="dash-stat-card"><div class="dash-stat-num">12</div><div class="dash-stat-label">Correct Picks</div></div>
+            </div>
+            <div class="section-label-row"><span class="section-label">Recent Predictions</span></div>
+            <div class="leaderboard-row"><span class="lb-name">Warriors vs Bathinda</span><span class="lb-pts" style="color:var(--green);">+30 pts</span></div>
+            <div class="leaderboard-row"><span class="lb-name">Warriors vs Fazilka</span><span class="lb-pts" style="color:var(--green);">+40 pts</span></div>
+            <div class="leaderboard-row" style="padding-bottom:20px;"><span class="lb-name">Warriors vs Amritsar</span><span class="lb-pts" style="color:var(--text-3);">+10 pts</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="footer-note">Concept demo — squad names, sponsors, and stats are placeholders. League dates, format, and venue reflect the official Sher-e-Punjab T20 League 2026 announcement.</div>
+</div>
+<script>
+function showScreen(name, el) {
+  document.querySelectorAll('#fan-app .screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('#fan-nav .nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+function votePoll(el) {
+  document.querySelectorAll('.poll-option').forEach(o => { o.classList.remove('voted'); o.querySelector('.poll-fill').style.width='0%'; o.querySelector('.poll-pct').classList.remove('show'); });
+  el.classList.add('voted');
+  document.querySelectorAll('.poll-option').forEach(o => {
+    const fillPct = o.querySelector('.poll-name').textContent.includes('Manvir') ? 58 : 42;
+    setTimeout(() => { o.querySelector('.poll-fill').style.width = fillPct + '%'; o.querySelector('.poll-pct').classList.add('show'); }, 50);
+  });
+}
+const predictAnswers = {1:null, 2:null, 3:null, 4:null, 5:null};
+// For the demo "preview results" button — a plausible set of
+// correct outcomes, so the reveal shows a realistic mix of right/wrong.
+const correctAnswers = {1:'Ekamjot Sran', 2:'Manvir Bhatti', 3:'Jalandhar Warriors', 4:'Manvir Bhatti', 5:'Ravi Dogra'};
+
+function selectOpt(el, qNum) {
+  document.querySelectorAll(`.predict-opts[data-q="${qNum}"] .predict-opt`).forEach(o => { o.classList.remove('selected'); o.style.pointerEvents = 'none'; });
+  el.classList.add('selected');
+  predictAnswers[qNum] = el.textContent.trim();
+
+  const dot = document.getElementById('pdot-' + qNum);
+  if (dot) { dot.classList.remove('current'); dot.classList.add('done'); }
+
+  if (qNum < 5) {
+    document.getElementById('pblock-' + qNum).classList.remove('active');
+    const nextBlock = document.getElementById('pblock-' + (qNum + 1));
+    nextBlock.classList.add('active');
+    const nextDot = document.getElementById('pdot-' + (qNum + 1));
+    if (nextDot) nextDot.classList.add('current');
+  } else {
+    // Last question answered — auto-lock predictions after a brief pause
+    setTimeout(() => {
+      document.getElementById('pblock-5').classList.remove('active');
+      document.getElementById('predict-locked').style.display = 'block';
+    }, 500);
+  }
+}
+
+function revealResults() {
+  let correctCount = 0;
+  for (let q = 1; q <= 5; q++) {
+    const opts = document.querySelectorAll(`.predict-opts[data-q="${q}"] .predict-opt`);
+    opts.forEach(o => {
+      const txt = o.textContent.trim();
+      if (txt === correctAnswers[q]) {
+        o.classList.add('locked-correct');
+        if (predictAnswers[q] === txt) correctCount++;
+      } else if (o.classList.contains('selected')) {
+        o.classList.add('locked-wrong');
+      }
+    });
+  }
+  document.getElementById('predict-locked').style.display = 'none';
+  const resultsDiv = document.getElementById('predict-results');
+  resultsDiv.style.display = 'block';
+  resultsDiv.innerHTML = `
+    <div class="predict-score-banner" id="score-banner">
+      <div class="predict-score-num">${correctCount * 10} / 50</div>
+      <div class="predict-score-label">Points Earned This Match</div>
+    </div>
+  `;
+  if (correctCount >= 3) spawnConfetti();
+}
+function spawnConfetti() {
+  const banner = document.getElementById('score-banner');
+  const colors = ['#E8C878', '#A6791F', '#FFFFFF', '#C9A24B'];
+  for (let i = 0; i < 24; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = (Math.random() * 0.4) + 's';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    banner.appendChild(piece);
+  }
+}
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function openMenu() { document.getElementById('main-menu').classList.add('show'); }
+function closeMenu() { document.getElementById('main-menu').classList.remove('show'); }
+
+let isLoggedIn = false;
+function toggleLogin() {
+  isLoggedIn = !isLoggedIn;
+  document.getElementById('menu-avatar').textContent = isLoggedIn ? 'R' : 'G';
+  document.getElementById('menu-username').textContent = isLoggedIn ? 'Ravi Kumar' : 'Guest User';
+  document.getElementById('menu-status').textContent = isLoggedIn ? 'Logged in' : 'Not logged in';
+  document.getElementById('menu-login-text').textContent = isLoggedIn ? 'Log Out' : 'Log In';
+}
+</script>
+</body>
+</html>
